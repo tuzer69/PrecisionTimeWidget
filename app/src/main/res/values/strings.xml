@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Precision Time</string>
+    <string name="widget_name">Precision Time Widget</string>
+    <string name="widget_description">Shows precise time synchronized with atomic clocks</string>
+
+    <!-- Configuration -->
+    <string name="config_title">Widget Settings</string>
+    <string name="time_format_title">Time Format</string>
+    <string name="time_format_24h">24-hour</string>
+    <string name="time_format_12h">12-hour</string>
+    <string name="show_seconds">Show Seconds</string>
+    <string name="show_date">Show Date</string>
+    <string name="sync_interval_title">Sync Interval</string>
+    <string name="sync_interval_1h">Every hour</string>
+    <string name="sync_interval_6h">Every 6 hours</string>
+    <string name="sync_interval_24h">Every 24 hours</string>
+    <string name="aod_mode">Always-On Display Mode</string>
+    <string name="battery_saver">Battery Saver Mode</string>
+    <string name="last_sync">Last sync: %s</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="syncing">Synchronizing...</string>
+    <string name="sync_success">Time synchronized successfully</string>
+    <string name="sync_failed">Sync failed. Using system time.</string>
+</resources>
