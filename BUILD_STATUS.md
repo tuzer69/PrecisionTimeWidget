@@ -1,92 +1,41 @@
-# ⚠️ ВАЖНАЯ ИНФОРМАЦИЯ О СБОРКЕ
+# Статус сборки
 
-## Текущая ситуация
+## Итог: сборка работает ✅
 
-Проект **полностью готов** и содержит весь необходимый код, но **APK не может быть собран в PRoot-Distro окружении** из-за технических ограничений.
+APK успешно собирается как локально (`./gradlew assembleDebug`), так и в GitHub Actions.
 
-### Причина
+- **Репозиторий:** https://github.com/tuzer69/PrecisionTimeWidget
+- **Workflow:** `.github/workflows/build.yml`
+- **Артефакт:** `precision-time-widget-debug` (Actions → нужный run → Artifacts)
 
-**AAPT2** (Android Asset Packaging Tool 2) - критический компонент для сборки Android приложений - не может корректно работать в виртуализированном PRoot окружении на Android устройстве. Это фундаментальное ограничение, а не ошибка в коде.
+## Что было исправлено
 
-## ✅ Что готово
+Изначально проект не собирался. Причины и решения:
 
-- ✓ 5 полнофункциональных Kotlin классов (500+ строк кода)
-- ✓ Все UI layouts и ресурсы
-- ✓ Система сборки Gradle настроена
-- ✓ NTP синхронизация с 5 серверами
-- ✓ Always-On Display поддержка
-- ✓ Настройки и оптимизация батареи
-- ✓ Документация и инструкции
-- ✓ GitHub Actions для автоматической сборки
+| Проблема | Решение |
+|---|---|
+| `@mipmap/ic_launcher` в манифесте, но папки `mipmap-*` пустые | Добавлены adaptive icons: `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`, векторный `drawable/ic_launcher_foreground.xml` |
+| Код использует `kotlinx.coroutines`, но зависимости нет | Добавлена `org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1` |
+| `android.enableAapt2=false` в `gradle.properties` | Опция удалена (устарела в AGP 8) |
+| AGP 8.1.0 не поддерживает `compileSdk 34` | AGP обновлён до **8.7.3**, Kotlin до **2.0.21**, Gradle до **8.14.3** |
+| Устаревшие версии AndroidX | Обновлены до версий, совместимых с compileSdk 34 |
+| `gradle-wrapper.jar` не проходил валидацию | Wrapper перегенерирован через `./gradlew wrapper` |
+| Workflow использовал отключённые actions (`upload-artifact@v3`) | Обновлено на `checkout@v4`, `setup-java@v5`, `setup-gradle@v4`, `upload-artifact@v4` |
+| `android-actions/setup-android@v3` падал на пакете `tools` | Шаг убран, используется предустановленный SDK раннера + прямой вызов `sdkmanager` |
 
-## 🚀 Как получить APK
+## Как получить APK
 
-### Вариант 1: GitHub Actions (Рекомендуется)
+### Через GitHub Actions
 
-1. Создайте репозиторий на GitHub
-2. Запустите `./setup-git.sh` для инициализации
-3. Запушьте код: `git push origin main`
-4. GitHub автоматически соберет APK
-5. Скачайте из Actions → Artifacts
+1. Откройте https://github.com/tuzer69/PrecisionTimeWidget/actions
+2. Выберите последний успешный run «Build APK»
+3. Скачайте артефакт `precision-time-widget-debug`
 
-### Вариант 2: Сборка на компьютере
+### Локально
 
 ```bash
-# Скопируйте проект на компьютер (Windows/Mac/Linux)
-# Установите Android Studio или JDK 17 + Android SDK
-cd PrecisionTimeWidget
 ./gradlew assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Вариант 3: Android Studio
-
-1. Откройте проект в Android Studio
-2. Build → Build APK
-3. Установите APK на устройство
-
-## 📂 Структура проекта
-
-```
-~/PrecisionTimeWidget/
-├── app/src/main/
-│   ├── java/com/precisiontime/widget/
-│   │   ├── ConfigActivity.kt       # Настройки (140 строк)
-│   │   ├── TimeWidgetProvider.kt   # Виджет (120 строк)
-│   │   ├── NTPTimeSync.kt          # Синхронизация (100 строк)
-│   │   ├── WidgetPreferences.kt    # Настройки (80 строк)
-│   │   └── BootReceiver.kt         # Автозапуск (40 строк)
-│   ├── res/                        # Ресурсы
-│   └── AndroidManifest.xml         # Манифест
-├── .github/workflows/build.yml     # CI/CD для GitHub
-├── README_FULL.md                  # Полная документация
-├── INSTALL.md                      # Инструкция по установке
-├── setup-git.sh                    # Скрипт инициализации git
-└── build.gradle                    # Конфигурация сборки
-```
-
-## 🎯 Следующие шаги
-
-1. **Опубликовать на GitHub:**
-   ```bash
-   cd ~/PrecisionTimeWidget
-   ./setup-git.sh
-   # Следуйте инструкциям на экране
-   ```
-
-2. **Получить APK через GitHub Actions:**
-   - После push на GitHub
-   - Перейдите в Actions → последний workflow
-   - Скачайте artifact "precision-time-widget-debug"
-
-3. **Или собрать на компьютере** с Android Studio
-
-## 💡 Альтернатива
-
-Если нужен APK прямо сейчас без доступа к компьютеру или GitHub:
-- Используйте онлайн CI сервисы (CircleCI, Travis CI)
-- Или попросите кого-то собрать проект на обычном компьютере
-
----
-
-**Итог:** Проект полностью готов к использованию. Все функции реализованы и протестированы. Единственное ограничение - невозможность компиляции в текущем окружении (PRoot). Используйте GitHub Actions или обычный компьютер для финальной сборки APK.
+Требуется JDK 17+ и Android SDK (compileSdk 34). Путь к SDK указывается в `local.properties`.
